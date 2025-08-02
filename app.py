@@ -3,8 +3,12 @@ import joblib
 import re
 
 # Load trained model and vectorizer
-model = joblib.load("spam_model.pkl")
-vectorizer = joblib.load("vectorizer.pkl")
+try:
+    model = joblib.load("spam_model.pkl")
+    vectorizer = joblib.load("vectorizer.pkl")
+except FileNotFoundError:
+    st.error("❌ Model files not found! Make sure 'spam_model.pkl' and 'vectorizer.pkl' are in the same folder as this script.")
+    st.stop()
 
 # Function to clean the text input
 def clean_text(text):
@@ -13,59 +17,25 @@ def clean_text(text):
     text = text.lower()
     return text
 
-# ---------- Streamlit App Starts Here ----------
-st.set_page_config(page_title="Spam Classifier 🤖", page_icon="📨", layout="centered")
+# Streamlit UI
+st.set_page_config(page_title="Spam Classifier", page_icon="📬", layout="centered")
 
-# Apply custom CSS
-st.markdown("""
-    <style>
-        .main {
-            background-color: #f5f7fa;
-        }
-        .title {
-            font-size: 42px;
-            color: #1f77b4;
-            text-align: center;
-        }
-        .subtext {
-            text-align: center;
-            color: #4d4d4d;
-            margin-bottom: 30px;
-        }
-        .stTextArea textarea {
-            font-size: 18px;
-            padding: 15px;
-        }
-        .stButton>button {
-            background-color: #0099ff;
-            color: white;
-            font-size: 18px;
-            border-radius: 8px;
-            padding: 10px 20px;
-        }
-        .stButton>button:hover {
-            background-color: #007acc;
-        }
-    </style>
-""", unsafe_allow_html=True)
+st.title("📬 Email Spam Classifier")
+st.write("Enter a message to check if it's spam or not using our trained ML model 🤖.")
 
-# Title and subtitle
-st.markdown('<div class="title">📬 Email Spam Classifier</div>', unsafe_allow_html=True)
-st.markdown('<div class="subtext">Enter a message to check if it’s SPAM or legit 🕵️‍♀️</div>', unsafe_allow_html=True)
+# Textbox for user input
+message = st.text_area("📝 Type your message here:")
 
-# Text Input
-user_input = st.text_area("✍️ Enter your message below:", height=150)
-
-# Prediction button
-if st.button("🔍 Classify Message"):
-    if user_input.strip() == "":
-        st.warning("🚨 Please enter a message to classify.")
+if st.button("🔍 Check Spam"):
+    if not message.strip():
+        st.warning("⚠️ Please enter a message first.")
     else:
-        clean = clean_text(user_input)
-        vect = vectorizer.transform([clean])
-        prediction = model.predict(vect)[0]
+        cleaned = clean_text(message)
+        vectorized = vectorizer.transform([cleaned])
+        prediction = model.predict(vectorized)[0]
 
         if prediction == 1:
-            st.error("🚫 This message is **SPAM**.\nBe cautious ⚠️")
+            st.error("🚫 This message is **SPAM**. Beware!")
         else:
-            st.success("✅ This message is **NOT SPAM**.\nLooks safe! 👍")
+            st.success("✅ This message is **NOT SPAM**. All good!")
+
